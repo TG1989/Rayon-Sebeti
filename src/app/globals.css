@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/* RAYON SƏBƏTİ — rəng və şrift sistemi
+   Rəngi dəyişmək üçün aşağıdakı hex kodlarını dəyişmək kifayətdir. */
+@theme {
+  --color-forest: #1e4a34;     /* Hirkan meşəsi: əsas yaşıl */
+  --color-forest-deep: #143425;
+  --color-leaf: #3f7a4e;       /* çay yarpağı: ikinci yaşıl */
+  --color-sprout: #dfe9d6;     /* açıq yaşıl fon */
+  --color-cream: #f5eedc;      /* krem fon */
+  --color-cream-soft: #fbf7ec;
+  --color-mandarin: #e8892b;   /* Astara mandarini: qiymət vurğusu */
+  --color-mandarin-deep: #b8641a;
+  --color-ink: #17261d;        /* mətn */
+  --color-ink-soft: #4a5a4f;
+  --color-line: #e3dcc8;
+
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-unbounded), var(--font-onest), sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-mandarin);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+dialog::backdrop {
+  background: rgb(20 52 37 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+/* Hero-dakı üç səbət kartının açılış hərəkəti (səhifədə yeganə avtomatik animasiya) */
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(0deg);
+  }
+}
+.deal-card {
+  animation: deal 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
