@@ -11,6 +11,7 @@ export function DemoPhoto({
   eager = false,
   label = true,
   labelAtTop = false,
+  decorative = false,
 }: {
   image: DemoImage;
   /** Brauzerə hansı enində şəkil lazım olduğunu deyir, məs. "(min-width: 1024px) 33vw, 100vw" */
@@ -20,12 +21,14 @@ export function DemoPhoto({
   label?: boolean;
   /** Fotonun aşağı hissəsi başqa elementlə örtülürsə, yazını yuxarıda göstərmək üçün */
   labelAtTop?: boolean;
+  /** Foto yanındakı mətni təkrarlayırsa (məs. tərkib siyahısında): ekran oxuyucusu onu oxumur */
+  decorative?: boolean;
 }) {
   return (
     <>
       <Image
         src={image.src}
-        alt={image.alt}
+        alt={decorative ? "" : image.alt}
         fill
         sizes={sizes}
         loading={eager ? "eager" : "lazy"}

@@ -37,6 +37,11 @@ function fold(s: string) {
     .replace(/ğ/g, "g");
 }
 
+/** Cümlənin yalnız ilk hərfini kiçildir: "Astara", "Hirkan" kimi xüsusi adlar dəyişmir. */
+function lowerFirst(s: string) {
+  return s.charAt(0).toLocaleLowerCase("az") + s.slice(1);
+}
+
 function searchText(b: BasketView) {
   return fold(
     [b.name, b.summary, b.seller.name, b.villageName, b.districtName, ...b.products.map((p) => p.name)].join(" "),
@@ -251,7 +256,7 @@ export function Marketplace({ baskets, districts, sellers, prices, districtStats
                 <SectionHeading id="sebetler-basliq">Satıcıların hazır səbətləri</SectionHeading>
                 <p className="mt-3 max-w-xl text-lg leading-relaxed text-muted">
                   {activeDistrict?.name}
-                  {activeDistrict?.tagline ? `: ${activeDistrict.tagline.toLocaleLowerCase("az")}.` : ""}
+                  {activeDistrict?.tagline ? `: ${lowerFirst(activeDistrict.tagline)}.` : ""}
                 </p>
               </div>
               <label className="flex shrink-0 items-center gap-3 text-sm font-medium text-muted">
@@ -411,7 +416,7 @@ export function Marketplace({ baskets, districts, sellers, prices, districtStats
                 {openBasket.products.map((p, i) => (
                   <li key={i} className="flex items-center gap-4 px-4 py-3">
                     <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-sage">
-                      <DemoPhoto image={productImages[p.kind]} sizes="48px" label={false} />
+                      <DemoPhoto image={productImages[p.kind]} sizes="48px" label={false} decorative />
                     </span>
                     <span className="flex-1">
                       <span className="block font-semibold text-ink">{p.name}</span>
@@ -456,13 +461,13 @@ function HeroTag({ basket: b, onOpen }: { basket: BasketView; onOpen: () => void
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-sage">
         <DemoPhoto image={heroImage} sizes="(min-width: 640px) 34rem, 100vw" eager labelAtTop />
       </div>
-      <div className="relative -mt-12 ml-4 mr-4 rounded-xl border border-line bg-warm p-5 shadow-[0_20px_40px_-28px_rgb(24_61_50/0.55)] sm:ml-10 sm:mr-6 sm:p-6">
+      <div className="relative -mt-6 ml-4 mr-4 sm:-mt-12 rounded-xl border border-line bg-warm p-5 shadow-[0_20px_40px_-28px_rgb(24_61_50/0.55)] sm:ml-10 sm:mr-6 sm:p-6">
         {/* etiketin deşiyi */}
         <span className="absolute -top-2.5 right-8 h-5 w-5 rounded-full border border-line bg-cream" aria-hidden="true" />
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-market">Bu rayonda ən çox sifariş olunan</p>
-            <p className="mt-1 text-xl font-extrabold tracking-[-0.02em] text-forest">{b.name}</p>
+            <p className="mt-1 text-xl font-extrabold tracking-[-0.02em] text-pretty text-forest">{b.name}</p>
           </div>
           <span className="shrink-0 text-3xl font-extrabold tracking-[-0.03em] text-forest">
             {b.price} <span className="text-[0.7em]">₼</span>
@@ -580,7 +585,7 @@ function BasketCard({ basket: b, onOpen }: { basket: BasketView; onOpen: () => v
             {b.villageName} kəndi, {b.districtName}
           </p>
         </div>
-        <h3 className="mt-4 text-xl font-extrabold leading-snug tracking-[-0.02em] text-forest">{b.name}</h3>
+        <h3 className="mt-4 text-xl font-extrabold leading-snug tracking-[-0.02em] text-pretty text-forest">{b.name}</h3>
         <p className="mt-2 line-clamp-2 leading-relaxed text-muted">{b.summary}</p>
         <p className="mt-3 text-sm text-ink">
           {b.products.length} məhsul, {b.orderCount} dəfə sifariş olunub
@@ -619,7 +624,7 @@ function ProductCard({
       </div>
       <h3 className="mt-4 text-lg font-bold leading-snug text-ink">{p.name}</h3>
       <p className="mt-1 text-sm text-muted">
-        {p.quantity}, {p.description.toLocaleLowerCase("az")}
+        {p.quantity}, {lowerFirst(p.description)}
       </p>
       <p className="mt-3 text-sm text-ink/80">
         {b.seller.name}, {b.villageName} kəndi, {b.districtName}
