@@ -42,7 +42,7 @@ const index = join(root, "index.html");
 const html = readFileSync(index, "utf8");
 if (!html.includes('name="claude:search"')) {
   const meta =
-    '<meta name="claude:search" content="Rayon Səbəti onlayn bazarının ana səhifəsinin önizləməsi. Kənd məhsulları səbətlərini qiymətə, satıcıya və məhsula görə axtarmaq və müqayisə etmək olur. Yaşıl, krem və ağ rənglərdə e-ticarət vitrinidir."/>';
+    '<meta name="claude:search" content="Rayon Səbəti onlayn bazarının ana səhifəsinin önizləməsi. Rayonu seçib satıcıların kənd məhsulları səbətlərini qiymətə, satıcıya və məhsula görə müqayisə etmək olur. Tünd yaşıl və krem rənglərdə, nümunə məhsul fotoları olan e-ticarət vitrinidir."/>';
   writeFileSync(index, html.replace("</title>", "</title>" + meta));
 }
 console.log("Önizləmə hazırdır:", root);
