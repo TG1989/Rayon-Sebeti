@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* RAYON SƏBƏTİ — dizayn tokenləri
+   Rəngi dəyişmək üçün aşağıdakı hex kodlarını dəyişmək kifayətdir. */
+@theme {
+  --color-forest: #183d32;     /* əsas düymələr və vacib elementlər */
+  --color-market: #245343;     /* hover və ikinci yaşıl */
+  --color-sage: #dce8d8;       /* açıq yaşıl fon, seçilmiş vəziyyət */
+  --color-cream: #f7f5ee;      /* bölmə fonu */
+  --color-warm: #fffefa;       /* səhifə və kart fonu */
+  --color-terracotta: #d97745; /* yalnız kiçik vurğular üçün */
+  --color-ink: #202923;        /* əsas mətn */
+  --color-muted: #69756d;      /* ikinci dərəcəli mətn (ağ fonda) */
+  --color-line: #e4e1d6;       /* nazik xətlər və kart kənarları */
+
+  /* Şriftlər lokal yüklənir (src/app/layout.tsx).
+     Manrope-da olmayan simvollar (Ə, ₼) avtomatik Noto Sans ilə göstərilir. */
+  --font-sans: "Manrope Variable", "Noto Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 8rem;
+}
+
+@media (min-width: 768px) {
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background: var(--color-warm);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-terracotta);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+dialog::backdrop {
+  background: rgb(24 61 50 / 0.55);
+}
