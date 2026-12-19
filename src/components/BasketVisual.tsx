@@ -6,9 +6,18 @@ import { ProductIcon } from "./ProductIcon";
  * Səbətin şəkli. Foto əlavə olunubsa (imageUrl) foto göstərilir,
  * yoxdursa səbətdəki məhsullar hörmə səbətin içinə "yığılır".
  */
-export function BasketVisual({ basket, className = "" }: { basket: Basket; className?: string }) {
+export function BasketVisual({
+  basket,
+  className = "",
+  contain = false,
+}: {
+  basket: Basket;
+  className?: string;
+  /** true: şəkil kəsilmədən, qutunun içinə sığdırılır */
+  contain?: boolean;
+}) {
   if (basket.imageUrl) {
-    return <img src={basket.imageUrl} alt={basket.name} className={`h-full w-full object-cover ${className}`} />;
+    return <img src={basket.imageUrl} alt={basket.name} className={`h-full w-full ${contain ? "object-contain bg-cream" : "object-cover"} ${className}`} />;
   }
 
   const kinds = basket.products.map((p) => p.kind);
@@ -30,7 +39,7 @@ export function BasketVisual({ basket, className = "" }: { basket: Basket; class
   return (
     <svg
       viewBox="0 0 320 240"
-      preserveAspectRatio="xMidYMid slice"
+      preserveAspectRatio={contain ? "xMidYMid meet" : "xMidYMid slice"}
       className={`block h-full w-full bg-cream ${className}`}
       aria-hidden="true"
     >

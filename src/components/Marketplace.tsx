@@ -495,8 +495,8 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
       >
         {openBasket && (
           <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
-            <div className="relative aspect-[16/8] shrink-0">
-              <BasketVisual basket={openBasket} />
+            <div className="relative h-36 shrink-0 bg-cream sm:h-44">
+              <BasketVisual basket={openBasket} contain />
               <PriceTag price={openBasket.price} large />
               <button
                 type="button"
