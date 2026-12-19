@@ -13,6 +13,8 @@ export type District = {
   /** Rayon hələ açılmayıbsa false: "Tezliklə" kimi göstərilir. */
   isActive: boolean;
   tagline?: string;
+  /** Rayonun simvolu kimi göstərilən məhsul (məs. Astara üçün mandarin) */
+  symbol?: ProductKind;
 };
 
 export type Village = {

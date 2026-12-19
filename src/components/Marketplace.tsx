@@ -5,7 +5,10 @@ import { BASKET_PRICES, type District } from "@/data/types";
 import type { BasketView, DistrictStats, FeaturedSeller } from "@/lib/catalog";
 import Image from "next/image";
 import { heroImage, productImages } from "@/data/demoImages";
+import { closestBaskets, kindName, type Comparison } from "@/lib/compare";
 import { DemoPhoto } from "./DemoPhoto";
+import { ProductIcon } from "./ProductIcon";
+import { BasketHandle, Weave } from "./Weave";
 import { SellerAvatar } from "./SellerAvatar";
 import { SiteHeader } from "./SiteHeader";
 
@@ -57,6 +60,8 @@ export function Marketplace({ baskets, districts, sellers, prices, districtStats
   const [sort, setSort] = useState<Sort>("popular");
   const [showAll, setShowAll] = useState(false);
   const [openBasket, setOpenBasket] = useState<BasketView | null>(null);
+  /** true: pəncərədə səbətin tərkibi yox, ən yaxın səbətlərlə müqayisə göstərilir */
+  const [comparing, setComparing] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const activeDistrict = districts.find((d) => d.slug === district);
@@ -111,7 +116,9 @@ export function Marketplace({ baskets, districts, sellers, prices, districtStats
 
   function openDetails(b: BasketView) {
     setOpenBasket(b);
-    dialogRef.current?.showModal();
+    setComparing(false);
+    if (!dialogRef.current?.open) dialogRef.current?.showModal();
+    dialogRef.current?.querySelector("[data-scroll]")?.scrollTo(0, 0);
   }
 
   function resetFilters() {
@@ -184,6 +191,7 @@ export function Marketplace({ baskets, districts, sellers, prices, districtStats
 
             {featured && <HeroTag basket={featured} onOpen={() => openDetails(featured)} />}
           </div>
+          <Weave rows={3} />
         </section>
 
         {/* ───────────── RAYONLAR ───────────── */}
@@ -210,8 +218,20 @@ export function Marketplace({ baskets, districts, sellers, prices, districtStats
                       }`}
                     >
                       <span className="flex items-start justify-between gap-4">
-                        <span className={`text-3xl font-extrabold tracking-[-0.03em] ${selected ? "text-cream" : "text-forest"}`}>
-                          {d.name}
+                        <span className="flex items-center gap-4">
+                          {d.symbol && (
+                            <span
+                              className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full ring-4 ${
+                                selected ? "bg-cream ring-wicker" : "bg-sage ring-wicker/60"
+                              }`}
+                              aria-hidden="true"
+                            >
+                              <ProductIcon kind={d.symbol} size={46} />
+                            </span>
+                          )}
+                          <span className={`text-3xl font-extrabold tracking-[-0.03em] ${selected ? "text-cream" : "text-forest"}`}>
+                            {d.name}
+                          </span>
                         </span>
                         <span
                           className={`mt-1 flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold ${
@@ -372,6 +392,7 @@ export function Marketplace({ baskets, districts, sellers, prices, districtStats
           </div>
         </section>
 
+        <Weave rows={3} />
         {children}
       </main>
 
@@ -380,12 +401,14 @@ export function Marketplace({ baskets, districts, sellers, prices, districtStats
         ref={dialogRef}
         onClose={() => setOpenBasket(null)}
         aria-labelledby="sebet-basliq"
-        className="m-auto w-[min(44rem,calc(100%-1.5rem))] max-h-[calc(100dvh-2rem)] overflow-hidden rounded-2xl bg-warm p-0 text-ink shadow-2xl"
+        className="basket-dialog m-auto w-[min(44rem,calc(100%-1.5rem))] max-h-[calc(100dvh-2rem)] overflow-hidden rounded-2xl bg-warm p-0 text-ink shadow-2xl"
       >
         {openBasket && (
           <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
-            <div className="relative h-40 shrink-0 bg-sage sm:h-52">
-              <BasketPhoto basket={openBasket} sizes="(min-width: 768px) 44rem, 100vw" />
+            <div className="relative h-40 shrink-0 overflow-hidden bg-sage sm:h-52">
+              <div key={openBasket.id} className="basket-settle absolute inset-0">
+                <BasketPhoto basket={openBasket} sizes="(min-width: 768px) 44rem, 100vw" />
+              </div>
               <PriceTag price={openBasket.price} large />
               <button
                 type="button"
@@ -398,7 +421,17 @@ export function Marketplace({ baskets, districts, sellers, prices, districtStats
                 </svg>
               </button>
             </div>
-            <div className="overflow-y-auto p-6 sm:p-8">
+            <Weave rows={1} />
+            <div data-scroll className="overflow-y-auto p-6 sm:p-8">
+              {comparing ? (
+                <CompareView
+                  base={openBasket}
+                  comparisons={closestBaskets(openBasket, baskets)}
+                  onBack={() => setComparing(false)}
+                  onOpen={openDetails}
+                />
+              ) : (
+                <>
               <h3 id="sebet-basliq" className="text-2xl font-extrabold tracking-[-0.02em] text-forest">
                 {openBasket.name}
               </h3>
@@ -435,6 +468,16 @@ export function Marketplace({ baskets, districts, sellers, prices, districtStats
                 Bu səbəti {openBasket.seller.name} özü hazırlayıb göndərir. Çatdırılma haqqı səbətin qiymətinə daxil
                 deyil və sifarişdən əvvəl ayrıca göstərilir.
               </p>
+
+                  <CompareButton
+                    count={closestBaskets(openBasket, baskets).length}
+                    onClick={() => {
+                      setComparing(true);
+                      dialogRef.current?.querySelector("[data-scroll]")?.scrollTo(0, 0);
+                    }}
+                  />
+                </>
+              )}
             </div>
           </div>
         )}
@@ -573,38 +616,182 @@ function FilterChip({ label, onClear }: { label: string; onClear: () => void }) 
 
 function BasketCard({ basket: b, onOpen }: { basket: BasketView; onOpen: () => void }) {
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-warm">
-      <div className="relative aspect-[4/3] bg-sage">
-        <BasketPhoto basket={b} sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" />
-      </div>
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <div className="flex items-center gap-3">
-          <SellerAvatar seller={b.seller} size={36} />
-          <p className="text-sm leading-tight text-muted">
-            <span className="block font-semibold text-ink">{b.seller.name}</span>
-            {b.villageName} kəndi, {b.districtName}
+    <div className="relative flex h-full flex-col pt-14">
+      {/* səbətin qulpu: kartın arxasından çıxır */}
+      <BasketHandle className="absolute left-[18%] top-1.5 h-28 w-[64%]" />
+      <article className="relative flex flex-1 flex-col overflow-hidden rounded-2xl rounded-b-[2rem] border border-wicker-dark/30 bg-warm">
+        <button
+          type="button"
+          onClick={onOpen}
+          tabIndex={-1}
+          aria-label={`${b.name}: tərkibinə bax`}
+          className="relative block aspect-[4/3] bg-sage transition-transform active:scale-[0.985]"
+        >
+          <BasketPhoto basket={b} sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" />
+        </button>
+        <Weave />
+        <div className="flex flex-1 flex-col p-5 sm:p-6">
+          <div className="flex items-center gap-3">
+            <SellerAvatar seller={b.seller} size={36} />
+            <p className="text-sm leading-tight text-muted">
+              <span className="block font-semibold text-ink">{b.seller.name}</span>
+              {b.villageName} kəndi, {b.districtName}
+            </p>
+          </div>
+          <h3 className="mt-4 text-xl font-extrabold leading-snug tracking-[-0.02em] text-pretty text-forest">{b.name}</h3>
+          <p className="mt-2 line-clamp-2 leading-relaxed text-muted">{b.summary}</p>
+          <p className="mt-3 text-sm text-ink">
+            {b.products.length} məhsul, {b.orderCount} dəfə sifariş olunub
           </p>
+          <div className="mt-auto flex items-center justify-between gap-4 border-t border-line pt-5">
+            <span className="text-2xl font-extrabold tracking-[-0.03em] text-forest">
+              {b.price} <span className="text-[0.75em]">₼</span>
+            </span>
+            <button
+              type="button"
+              onClick={onOpen}
+              className="h-11 rounded-xl bg-forest px-5 text-sm font-bold text-warm transition-colors hover:bg-market"
+            >
+              Səbətə bax
+              <span className="sr-only">: {b.name}</span>
+            </button>
+          </div>
         </div>
-        <h3 className="mt-4 text-xl font-extrabold leading-snug tracking-[-0.02em] text-pretty text-forest">{b.name}</h3>
-        <p className="mt-2 line-clamp-2 leading-relaxed text-muted">{b.summary}</p>
-        <p className="mt-3 text-sm text-ink">
-          {b.products.length} məhsul, {b.orderCount} dəfə sifariş olunub
-        </p>
-        <div className="mt-auto flex items-center justify-between gap-4 border-t border-line pt-5">
-          <span className="text-2xl font-extrabold tracking-[-0.03em] text-forest">
-            {b.price} <span className="text-[0.75em]">₼</span>
-          </span>
-          <button
-            type="button"
-            onClick={onOpen}
-            className="h-11 rounded-xl bg-forest px-5 text-sm font-bold text-warm transition-colors hover:bg-market"
-          >
-            Səbətə bax
-            <span className="sr-only">: {b.name}</span>
-          </button>
-        </div>
-      </div>
-    </article>
+        <Weave rows={1} />
+      </article>
+    </div>
+  );
+}
+
+function CompareButton({ count, onClick }: { count: number; onClick: () => void }) {
+  if (count === 0) {
+    return (
+      <p className="mt-6 rounded-xl border border-dashed border-line p-4 text-sm text-muted">
+        Bu rayonda bu qiymətə başqa satıcının səbəti hələ yoxdur, ona görə müqayisə etmək mümkün deyil.
+      </p>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="mt-6 flex h-13 w-full items-center justify-center gap-2.5 rounded-xl bg-forest px-6 font-bold text-warm transition-colors hover:bg-market"
+    >
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M3 6h10M10 3l3 3-3 3M17 14H7M10 11l-3 3 3 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      Müqayisə et: eyni qiymətli ən yaxın səbətlər
+    </button>
+  );
+}
+
+/** Seçilmiş səbəti eyni rayonda, eyni qiymətə olan ən yaxın səbətlərlə yan-yana qoyur. */
+function CompareView({
+  base,
+  comparisons,
+  onBack,
+  onOpen,
+}: {
+  base: BasketView;
+  comparisons: Comparison[];
+  onBack: () => void;
+  onOpen: (b: BasketView) => void;
+}) {
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={onBack}
+        className="-ml-2 inline-flex h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-forest hover:bg-cream"
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        {base.name} tərkibinə qayıt
+      </button>
+      <h3 id="sebet-basliq" className="mt-3 text-2xl font-extrabold tracking-[-0.02em] text-pretty text-forest">
+        {base.seller.possessive} səbətinə ən yaxın səbətlər
+      </h3>
+      <p className="mt-2 leading-relaxed text-ink/80">
+        {base.districtName} rayonunda, eyni qiymətə ({base.price} ₼) olan başqa satıcıların səbətləri. Tərkibcə ən çox
+        oxşayan əvvəldədir.
+      </p>
+
+      <ol className="mt-6 space-y-6">
+        {comparisons.map((c) => {
+          const different = c.totalKinds - c.sharedCount;
+          return (
+            <li key={c.basket.id} className="overflow-hidden rounded-xl border border-line">
+              <div className="flex items-center gap-3 bg-cream p-4">
+                <SellerAvatar seller={c.basket.seller} size={40} />
+                <div className="min-w-0 flex-1">
+                  <p className="font-extrabold text-forest">{c.basket.name}</p>
+                  <p className="text-sm text-ink/80">
+                    {c.sharedCount === 0
+                      ? `Ortaq məhsul yoxdur, ${different} məhsul fərqlidir`
+                      : `${c.sharedCount} ortaq məhsul, ${different} məhsul fərqlidir`}
+                  </p>
+                </div>
+              </div>
+
+              <ul className="space-y-1.5 px-4 pt-4 text-[0.95rem] leading-relaxed text-ink">
+                {c.notes.map((n) => (
+                  <li key={n} className="flex gap-2">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-terracotta" aria-hidden="true" />
+                    {n}
+                  </li>
+                ))}
+              </ul>
+
+              <table className="mt-4 w-full text-sm">
+                <caption className="sr-only">
+                  {base.name} və {c.basket.name}: məhsullar və miqdarlar
+                </caption>
+                <thead>
+                  <tr className="border-y border-line text-left text-muted">
+                    <th scope="col" className="px-4 py-2 font-semibold">Məhsul</th>
+                    <th scope="col" className="px-2 py-2 text-right font-semibold">{base.seller.name}</th>
+                    <th scope="col" className="px-4 py-2 text-right font-semibold">{c.basket.seller.name}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {c.rows.map((r) => {
+                    const same = r.base && r.other && r.base.quantity === r.other.quantity;
+                    return (
+                      <tr key={r.kind} className="border-b border-line last:border-b-0">
+                        <th scope="row" className="px-4 py-2.5 text-left font-semibold text-ink">
+                          {kindName(r.kind).charAt(0).toLocaleUpperCase("az") + kindName(r.kind).slice(1)}
+                        </th>
+                        <td className={`px-2 py-2.5 text-right ${r.base ? "text-ink" : "text-muted"}`}>
+                          {r.base ? (r.base.quantity ?? r.base.names.join(", ")) : "yoxdur"}
+                        </td>
+                        <td
+                          className={`px-4 py-2.5 text-right ${
+                            !r.other ? "text-muted" : same ? "text-ink" : "font-bold text-forest"
+                          }`}
+                        >
+                          {r.other ? (r.other.quantity ?? r.other.names.join(", ")) : "yoxdur"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+
+              <div className="border-t border-line p-4">
+                <button
+                  type="button"
+                  onClick={() => onOpen(c.basket)}
+                  className="h-11 w-full rounded-xl border border-forest/30 px-4 text-sm font-bold text-forest transition-colors hover:border-forest hover:bg-forest hover:text-warm"
+                >
+                  {c.basket.name} tərkibinə bax
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 

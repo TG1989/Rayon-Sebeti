@@ -12,6 +12,7 @@ export const districts: District[] = [
     name: "Astara",
     isActive: true,
     tagline: "Sitrus bağları, Hirkan meşəsi və dağ balı",
+    symbol: "mandarin",
   },
   {
     id: "d-balaken",
@@ -19,6 +20,7 @@ export const districts: District[] = [
     name: "Balakən",
     isActive: true,
     tagline: "Fındıq bağları, şabalıd meşələri və dağ çayları",
+    symbol: "hazelnut",
   },
   { id: "d-lenkeran", slug: "lenkeran", name: "Lənkəran", isActive: false },
   { id: "d-masalli", slug: "masalli", name: "Masallı", isActive: false },
