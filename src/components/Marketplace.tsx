@@ -7,7 +7,7 @@ import { BasketVisual } from "./BasketVisual";
 import { ProductIcon } from "./ProductIcon";
 import { SellerAvatar } from "./SellerAvatar";
 
-type FeaturedSeller = Seller & { villageName: string; districtName: string; basketCount: number };
+type FeaturedSeller = Seller & { villageName: string; districtName: string; districtSlug: string; basketCount: number };
 type PriceCategory = {
   price: number;
   basketCount: number;
@@ -22,7 +22,7 @@ type Props = {
   districts: District[];
   sellers: FeaturedSeller[];
   priceCategories: PriceCategory[];
-  stats: { sellerCount: number; basketCount: number; villageCount: number };
+  stats: { activeDistricts: string[]; sellerCount: number; basketCount: number; villageCount: number };
 };
 
 /** Axtarışda "Nərmin" sözünü "nermin" yazanda da tapmaq üçün hərfləri sadələşdirir. */
@@ -61,6 +61,23 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
 
   const activeDistrict = districts.find((d) => d.slug === district);
 
+  // Qiymət kateqoriyaları seçilmiş rayona görə hesablanır
+  const categories = useMemo(
+    () =>
+      priceCategories.map((c) => {
+        const items = baskets.filter((b) => b.districtSlug === district && b.price === c.price);
+        const counts = items.map((b) => b.products.length);
+        return {
+          price: c.price,
+          basketCount: items.length,
+          sellerCount: new Set(items.map((b) => b.sellerId)).size,
+          minProducts: counts.length ? Math.min(...counts) : 0,
+          maxProducts: counts.length ? Math.max(...counts) : 0,
+        };
+      }),
+    [baskets, district, priceCategories],
+  );
+
   const results = useMemo(() => {
     const q = fold(query.trim());
     const list = baskets.filter(
@@ -79,6 +96,7 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
 
   const comparison = baskets.filter((b) => b.price === 80 && b.districtSlug === "astara").slice(0, 3);
   const activeSeller = sellers.find((s) => s.id === sellerId);
+  const districtSellers = sellers.filter((s) => s.districtSlug === district);
   const isFiltered = price !== null || sellerId !== null || query !== "";
   const POPULAR_LIMIT = 6;
   const visible = isFiltered || showAll ? results : results.slice(0, POPULAR_LIMIT);
@@ -107,7 +125,7 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
           <div>
             <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-forest ring-1 ring-line">
               <span className="h-2 w-2 rounded-full bg-leaf" aria-hidden="true" />
-              Astarada {stats.sellerCount} ailə təsərrüfatı satışdadır
+              {stats.activeDistricts.join(" və ")} rayonlarından {stats.sellerCount} ailə təsərrüfatı
             </p>
             <h1 className="font-display text-[2.35rem] font-semibold leading-[1.08] tracking-[-0.02em] text-forest sm:text-5xl lg:text-[3.6rem]">
               Rayonların təbii nemətləri bir səbətdə!
@@ -134,7 +152,11 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
                 <span className="sr-only">Rayon</span>
                 <select
                   value={district}
-                  onChange={(e) => setDistrict(e.target.value)}
+                  onChange={(e) => {
+                    setDistrict(e.target.value);
+                    setSellerId(null);
+                    setShowAll(false);
+                  }}
                   className="cursor-pointer bg-transparent py-1 pr-1 font-semibold text-forest outline-none"
                 >
                   {districts.map((d) => (
@@ -228,6 +250,8 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
                     type="button"
                     onClick={() => {
                       setDistrict(d.slug);
+                      setSellerId(null);
+                      setShowAll(false);
                       goToBaskets();
                     }}
                     aria-pressed={district === d.slug}
@@ -265,16 +289,17 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
           </div>
 
           <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {priceCategories.map((c) => (
+            {categories.map((c) => (
               <li key={c.price}>
                 <button
                   type="button"
+                  disabled={c.basketCount === 0}
                   onClick={() => {
                     setPrice(c.price);
                     setSellerId(null);
                     goToBaskets();
                   }}
-                  className="group flex h-full w-full flex-col rounded-[1.75rem] border border-line bg-cream-soft p-6 text-left transition-colors hover:border-forest hover:bg-forest"
+                  className="group flex h-full w-full flex-col rounded-[1.75rem] border border-line bg-cream-soft p-6 text-left transition-colors enabled:hover:border-forest enabled:hover:bg-forest disabled:cursor-not-allowed disabled:opacity-55"
                 >
                   <span className="font-display text-[3.4rem] font-semibold leading-none tracking-[-0.04em] text-forest transition-colors group-hover:text-cream">
                     {c.price}
@@ -292,15 +317,19 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
                     ))}
                   </span>
                   <span className="mt-3 text-sm text-ink-soft transition-colors group-hover:text-cream/80">
-                    {c.minProducts === c.maxProducts ? c.minProducts : `${c.minProducts}–${c.maxProducts}`} növ məhsul
+                    {c.basketCount === 0
+                      ? "Bu rayonda hələ yoxdur"
+                      : `${c.minProducts === c.maxProducts ? c.minProducts : `${c.minProducts}–${c.maxProducts}`} növ məhsul`}
                   </span>
                   <span className="mt-6 flex items-end justify-between gap-3 border-t border-line pt-4 transition-colors group-hover:border-white/20">
                     <span className="text-sm font-medium text-ink transition-colors group-hover:text-cream">
-                      {plural(c.basketCount, "səbət")}, {plural(c.sellerCount, "satıcı")}
+                      {c.basketCount === 0 ? "Tezliklə" : `${plural(c.basketCount, "səbət")}, ${plural(c.sellerCount, "satıcı")}`}
                     </span>
-                    <span className="text-sm font-semibold text-leaf transition-colors group-hover:text-mandarin">
-                      Müqayisə et
-                    </span>
+                    {c.basketCount > 0 && (
+                      <span className="text-sm font-semibold text-leaf transition-colors group-hover:text-mandarin">
+                        Müqayisə et
+                      </span>
+                    )}
                   </span>
                 </button>
               </li>
@@ -318,13 +347,14 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
                 Səbəti kim yığır
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-                Hər satıcını tanıyırıq: kəndini, təsərrüfatını, nə becərdiyini. Səbətin üzərində həmişə onun adı olur.
+                {activeDistrict?.name} rayonunun satıcıları. Hər birini tanıyırıq: kəndini, təsərrüfatını, nə becərdiyini.
+                Səbətin üzərində həmişə onun adı olur.
               </p>
             </div>
           </div>
 
           <ul className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            {sellers.map((s) => (
+            {districtSellers.map((s) => (
               <li key={s.id} className="flex flex-col rounded-[1.75rem] bg-white p-6 ring-1 ring-line">
                 <div className="flex items-center gap-4">
                   <SellerAvatar seller={s} size={56} />
@@ -411,7 +441,11 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
           </div>
 
           <p className="mt-6 text-sm text-ink-soft" aria-live="polite">
-            {isFiltered ? `${results.length} səbət tapıldı` : `${results.length} səbətdən ${visible.length} ən populyarı`}
+            {isFiltered
+              ? `${results.length} səbət tapıldı`
+              : visible.length < results.length
+                ? `${results.length} səbətdən ${visible.length} ən populyarı`
+                : `${results.length} səbət`}
           </p>
 
           {results.length === 0 ? (

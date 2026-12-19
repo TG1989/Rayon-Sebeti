@@ -51,6 +51,7 @@ export function getFeaturedSellers() {
       ...s,
       villageName: villageName(s.villageId),
       districtName: districtOf(s).name,
+      districtSlug: districtOf(s).slug,
       basketCount: baskets.filter((b) => b.sellerId === s.id && b.isActive).length,
     }));
 }
@@ -73,6 +74,7 @@ export function getPriceCategories() {
 export function getStats() {
   const active = districts.filter((d) => d.isActive);
   return {
+    activeDistricts: active.map((d) => d.name),
     sellerCount: sellers.length,
     basketCount: baskets.filter((b) => b.isActive).length,
     villageCount: villages.filter((v) => active.some((d) => d.id === v.districtId)).length,

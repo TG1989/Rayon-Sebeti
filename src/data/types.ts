@@ -56,7 +56,10 @@ export type ProductKind =
   | "rice"
   | "fish"
   | "cheese"
-  | "lemon";
+  | "lemon"
+  | "hazelnut"
+  | "chestnut"
+  | "persimmon";
 
 export type BasketProduct = {
   kind: ProductKind;

@@ -111,7 +111,7 @@ export function SiteFooter() {
         <div>
           <Logo light />
           <p className="mt-5 max-w-sm leading-relaxed text-cream/70">
-            Azərbaycan rayonlarından kənd məhsulları. Astaradan başlayırıq, sonra digər rayonlar da qoşulacaq.
+            Azərbaycan rayonlarından kənd məhsulları. Astara və Balakəndən başlayırıq, sonra digər rayonlar da qoşulacaq.
           </p>
         </div>
 

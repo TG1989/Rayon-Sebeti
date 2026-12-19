@@ -193,6 +193,37 @@ function drawIcon(kind: ProductKind, size: number) {
           <circle cx="13" cy="22.5" r="1.6" fill="#3A2A1A" />
         </Svg>
       );
+    case "hazelnut":
+      return (
+        <Svg size={size}>
+          {[
+            [17, 26], [31, 24], [24, 34],
+          ].map(([x, y], i) => (
+            <g key={i}>
+              <path d={`M${x - 7} ${y}a7 8 0 0 0 14 0c0-5-3-9-7-10-4 1-7 5-7 10z`} fill="#A8683A" />
+              <path d={`M${x - 7} ${y + 1}a7 6 0 0 0 14 0`} fill="#C88A55" />
+              <path d={`M${x - 3} ${y - 9}l3 -3 3 3`} stroke={C.leafDark} strokeWidth="1.6" fill="none" strokeLinecap="round" />
+            </g>
+          ))}
+        </Svg>
+      );
+    case "chestnut":
+      return (
+        <Svg size={size}>
+          <path d="M9 30c0-10 7-18 15-18s15 8 15 18c0 6-7 10-15 10S9 36 9 30z" fill="#7A3E22" />
+          <path d="M9 30c0 6 7 10 15 10s15-4 15-10c-4 2-9 3-15 3s-11-1-15-3z" fill="#D9B98A" />
+          <path d="M17 19c3-3 6-4 9-3" stroke="#A9653F" strokeWidth="2" fill="none" strokeLinecap="round" />
+        </Svg>
+      );
+    case "persimmon":
+      return (
+        <Svg size={size}>
+          <ellipse cx="24" cy="28" rx="16" ry="13" fill="#E0662A" />
+          <ellipse cx="19" cy="24" rx="5" ry="3" fill="#F09A5C" opacity=".6" />
+          <path d="M24 15l-7-2 4 5-6 2 7 1M24 15l7-2-4 5 6 2-7 1" fill={C.leafDark} />
+          <rect x="23" y="10" width="2" height="5" rx="1" fill={C.brown} />
+        </Svg>
+      );
     default:
       return null;
   }
