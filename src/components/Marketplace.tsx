@@ -487,9 +487,6 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
       <dialog
         ref={dialogRef}
         onClose={() => setOpenBasket(null)}
-        onClick={(e) => {
-          if (e.target === dialogRef.current) dialogRef.current?.close();
-        }}
         aria-labelledby="sebet-basliq"
         className="m-auto w-[min(44rem,calc(100%-1.5rem))] max-h-[calc(100dvh-2rem)] overflow-hidden rounded-[1.75rem] bg-white p-0 text-ink shadow-2xl"
       >
