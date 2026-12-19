@@ -25,7 +25,10 @@ function walk(dir) {
     if (statSync(p).isDirectory()) walk(p);
     else if (/\.(html|js)$/.test(name)) {
       const src = readFileSync(p, "utf8");
-      const out = src.replaceAll('"/_next/', '"./next/').replaceAll('\\"/_next/', '\\"./next/').replaceAll('"./_next/', '"./next/');
+      const out = src.replaceAll('"/_next/', '"./next/').replaceAll('\\"/_next/', '\\"./next/').replaceAll('"./_next/', '"./next/')
+        // public/ qovluğundakı şəkillər (məs. /images/demo/...) də nisbi yolla açılmalıdır
+        .replaceAll('"/images/', '"./images/')
+        .replaceAll('\\"/images/', '\\"./images/');
       if (out !== src) writeFileSync(p, out);
     }
   }

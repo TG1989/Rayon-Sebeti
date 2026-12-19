@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import type { District } from "@/data/types";
+import { BASKET_PRICES, type District } from "@/data/types";
 import type { BasketView, DistrictStats, FeaturedSeller } from "@/lib/catalog";
-import { BasketVisual } from "./BasketVisual";
-import { ProductIcon } from "./ProductIcon";
+import Image from "next/image";
+import { heroImage, productImages } from "@/data/demoImages";
+import { DemoPhoto } from "./DemoPhoto";
 import { SellerAvatar } from "./SellerAvatar";
 import { SiteHeader } from "./SiteHeader";
 
@@ -378,8 +379,8 @@ export function Marketplace({ baskets, districts, sellers, prices, districtStats
       >
         {openBasket && (
           <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
-            <div className="relative h-36 shrink-0 bg-cream sm:h-44">
-              <BasketVisual basket={openBasket} contain />
+            <div className="relative h-40 shrink-0 bg-sage sm:h-52">
+              <BasketPhoto basket={openBasket} sizes="(min-width: 768px) 44rem, 100vw" />
               <PriceTag price={openBasket.price} large />
               <button
                 type="button"
@@ -409,8 +410,8 @@ export function Marketplace({ baskets, districts, sellers, prices, districtStats
               <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
                 {openBasket.products.map((p, i) => (
                   <li key={i} className="flex items-center gap-4 px-4 py-3">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-cream">
-                      <ProductIcon kind={p.kind} size={36} />
+                    <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-sage">
+                      <DemoPhoto image={productImages[p.kind]} sizes="48px" label={false} />
                     </span>
                     <span className="flex-1">
                       <span className="block font-semibold text-ink">{p.name}</span>
@@ -420,6 +421,10 @@ export function Marketplace({ baskets, districts, sellers, prices, districtStats
                   </li>
                 ))}
               </ul>
+
+              {!openBasket.imageUrl && (
+                <p className="mt-3 text-sm text-muted">Şəkillər nümunədir, satıcının real məhsulunu göstərmir.</p>
+              )}
 
               <p className="mt-6 rounded-xl bg-sage p-4 text-sm leading-relaxed text-forest">
                 Bu səbəti {openBasket.seller.name} özü hazırlayıb göndərir. Çatdırılma haqqı səbətin qiymətinə daxil
@@ -448,14 +453,12 @@ function SectionHeading({ id, children }: { id: string; children: ReactNode }) {
 function HeroTag({ basket: b, onOpen }: { basket: BasketView; onOpen: () => void }) {
   return (
     <div className="relative mx-auto w-full max-w-[34rem]">
-      <div className="overflow-hidden rounded-2xl border border-line bg-cream">
-        <div className="aspect-[16/10] pb-8">
-          <BasketVisual basket={b} contain />
-        </div>
+      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-sage">
+        <DemoPhoto image={heroImage} sizes="(min-width: 640px) 34rem, 100vw" eager labelAtTop />
       </div>
       <div className="relative -mt-12 ml-4 mr-4 rounded-xl border border-line bg-warm p-5 shadow-[0_20px_40px_-28px_rgb(24_61_50/0.55)] sm:ml-10 sm:mr-6 sm:p-6">
         {/* etiketin deşiyi */}
-        <span className="absolute -top-2.5 left-8 h-5 w-5 rounded-full border border-line bg-cream" aria-hidden="true" />
+        <span className="absolute -top-2.5 right-8 h-5 w-5 rounded-full border border-line bg-cream" aria-hidden="true" />
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-market">Bu rayonda ən çox sifariş olunan</p>
@@ -491,6 +494,19 @@ function HeroTag({ basket: b, onOpen }: { basket: BasketView; onOpen: () => void
       </div>
     </div>
   );
+}
+
+/**
+ * Səbətin fotosu. Satıcının real fotosu (imageUrl) varsa o göstərilir.
+ * Yoxdursa, səbətdəki məhsullardan birinin nümunə fotosu "Nümunə şəkil" yazısı ilə göstərilir.
+ */
+function BasketPhoto({ basket: b, sizes }: { basket: BasketView; sizes: string }) {
+  if (b.imageUrl) {
+    return <Image src={b.imageUrl} alt={`${b.name}, ${b.seller.name}`} fill sizes={sizes} className="object-cover" />;
+  }
+  // Eyni satıcının səbətləri eyni şəkillə görünməsin deyə məhsul qiymət pilləsinə görə seçilir
+  const product = b.products[BASKET_PRICES.indexOf(b.price) % b.products.length];
+  return <DemoPhoto image={productImages[product.kind]} sizes={sizes} />;
 }
 
 function Chip({
@@ -553,8 +569,8 @@ function FilterChip({ label, onClear }: { label: string; onClear: () => void }) 
 function BasketCard({ basket: b, onOpen }: { basket: BasketView; onOpen: () => void }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-warm">
-      <div className="aspect-[4/3] border-b border-line">
-        <BasketVisual basket={b} />
+      <div className="relative aspect-[4/3] bg-sage">
+        <BasketPhoto basket={b} sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" />
       </div>
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-center gap-3">
@@ -598,8 +614,8 @@ function ProductCard({
 }) {
   return (
     <article className="flex h-full flex-col rounded-2xl bg-warm p-4 ring-1 ring-line">
-      <div className="flex aspect-[5/3] items-center justify-center rounded-xl bg-sage">
-        <ProductIcon kind={p.kind} size={84} />
+      <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-sage">
+        <DemoPhoto image={productImages[p.kind]} sizes="(min-width: 1024px) 19rem, (min-width: 480px) 50vw, 100vw" />
       </div>
       <h3 className="mt-4 text-lg font-bold leading-snug text-ink">{p.name}</h3>
       <p className="mt-1 text-sm text-muted">

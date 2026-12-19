@@ -15,13 +15,23 @@ type Props = {
   queryInput: string;
   onQueryInput: (value: string) => void;
   onSearch: () => void;
+  /** Səbətdəki məhsul sayı. Onlayn sifariş hələ yoxdur, ona görə hazırda həmişə 0 ötürülür. */
+  cartCount?: number;
 };
 
 /**
  * Saytın başlığı: loqo, rayon seçimi, axtarış, səbət göstəricisi və menyu.
  * Rayon və axtarış vəziyyəti Marketplace-dədir, başlıq yalnız onu göstərir və dəyişir.
  */
-export function SiteHeader({ districts, district, onDistrictChange, queryInput, onQueryInput, onSearch }: Props) {
+export function SiteHeader({
+  districts,
+  district,
+  onDistrictChange,
+  queryInput,
+  onQueryInput,
+  onSearch,
+  cartCount = 0,
+}: Props) {
   const finder = (
     <form
       role="search"
@@ -96,20 +106,7 @@ export function SiteHeader({ districts, district, onDistrictChange, queryInput, 
         </nav>
 
         <div className="ml-auto flex items-center gap-2 xl:ml-0">
-          {/* Onlayn sifariş hələ yoxdur: səbət göstəricisi yalnız yerini tutur və boş görünür */}
-          <span
-            className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-line text-forest"
-            title="Onlayn sifariş tezliklə"
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 9h18l-1.6 9.6A2 2 0 0 1 17.4 20H6.6a2 2 0 0 1-2-1.4z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-              <path d="M8 9l3-5M16 9l-3-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-            </svg>
-            <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-sage px-1 text-xs font-bold text-forest">
-              0
-            </span>
-            <span className="sr-only">Səbətiniz boşdur. Onlayn sifariş tezliklə.</span>
-          </span>
+          <CartIndicator count={cartCount} />
 
           <details className="group relative xl:hidden">
             <summary
@@ -137,5 +134,33 @@ export function SiteHeader({ districts, district, onDistrictChange, queryInput, 
         </div>
       </div>
     </header>
+  );
+}
+
+/**
+ * Səbət göstəricisi. Hazırda yalnız sayı göstərir (onlayn sifariş tezliklə).
+ * Səbət funksiyası hazır olanda real sayı "count" ilə ötürmək və bunu link/düyməyə çevirmək kifayətdir.
+ */
+function CartIndicator({ count }: { count: number }) {
+  const label = count === 0 ? "Səbətiniz boşdur. Onlayn sifariş tezliklə." : `Səbətinizdə ${count} məhsul var.`;
+  return (
+    <span
+      className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-line text-forest"
+      title={count === 0 ? "Onlayn sifariş tezliklə" : undefined}
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 9h18l-1.6 9.6A2 2 0 0 1 17.4 20H6.6a2 2 0 0 1-2-1.4z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M8 9l3-5M16 9l-3-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      </svg>
+      <span
+        aria-hidden="true"
+        className={`absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-bold ${
+          count === 0 ? "bg-sage text-forest" : "bg-forest text-warm"
+        }`}
+      >
+        {count}
+      </span>
+      <span className="sr-only">{label}</span>
+    </span>
   );
 }
