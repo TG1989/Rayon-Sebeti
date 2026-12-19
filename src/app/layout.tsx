@@ -1,17 +1,7 @@
 import type { Metadata } from "next";
-import { Onest, Unbounded } from "next/font/google";
+// Manrope şrifti npm paketindən lokal yüklənir: sayt yığılarkən Google Fonts-a müraciət olunmur.
+import "@fontsource-variable/manrope/wght.css";
 import "./globals.css";
-
-const onest = Onest({
-  variable: "--font-onest",
-  subsets: ["latin", "latin-ext"],
-});
-
-const unbounded = Unbounded({
-  variable: "--font-unbounded",
-  subsets: ["latin", "latin-ext"],
-  weight: ["500", "600", "700"],
-});
 
 export const metadata: Metadata = {
   title: "Rayon Səbəti — rayonların təbii nemətləri bir səbətdə",
@@ -21,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="az" className={`${onest.variable} ${unbounded.variable} h-full`}>
+    <html lang="az" className="h-full">
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

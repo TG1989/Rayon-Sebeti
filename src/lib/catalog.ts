@@ -12,15 +12,36 @@ export type BasketView = Basket & {
   districtSlug: string;
 };
 
+export type FeaturedSeller = ReturnType<typeof getFeaturedSellers>[number];
+
+/** Seçilmiş rayon üzrə rəqəmlər (hero bölməsi üçün). */
+export type DistrictStats = {
+  sellerCount: number;
+  basketCount: number;
+  villageCount: number;
+  minPrice: number | null;
+  maxPrice: number | null;
+};
+
 const villageById = new Map(villages.map((v) => [v.id, v]));
 const districtById = new Map(districts.map((d) => [d.id, d]));
 const sellerById = new Map(sellers.map((s) => [s.id, s]));
+const activeBaskets = baskets.filter((b) => b.isActive);
 
-export function villageName(id: string) {
+// Hər səbət id, slug və ad ilə tək olmalıdır: eyni adlı iki səbət müştərini çaşdırar.
+for (const key of ["id", "slug", "name"] as const) {
+  const seen = new Set<string>();
+  for (const b of baskets) {
+    if (seen.has(b[key])) throw new Error(`Təkrarlanan səbət ${key}: "${b[key]}"`);
+    seen.add(b[key]);
+  }
+}
+
+function villageName(id: string) {
   return villageById.get(id)?.name ?? "";
 }
 
-export function districtOf(seller: Seller) {
+function districtOf(seller: Seller) {
   return districtById.get(seller.districtId)!;
 }
 
@@ -29,59 +50,53 @@ export function getDistricts() {
 }
 
 export function getBasketViews(): BasketView[] {
-  return baskets
-    .filter((b) => b.isActive)
-    .map((b) => {
-      const seller = sellerById.get(b.sellerId)!;
-      const district = districtOf(seller);
-      return {
-        ...b,
-        seller,
-        villageName: villageName(seller.villageId),
-        districtName: district.name,
-        districtSlug: district.slug,
-      };
-    });
+  return activeBaskets.map((b) => {
+    const seller = sellerById.get(b.sellerId)!;
+    const district = districtOf(seller);
+    return {
+      ...b,
+      seller,
+      villageName: villageName(seller.villageId),
+      districtName: district.name,
+      districtSlug: district.slug,
+    };
+  });
 }
 
 export function getFeaturedSellers() {
   return sellers
     .filter((s) => s.isFeatured)
-    .map((s) => ({
-      ...s,
-      villageName: villageName(s.villageId),
-      districtName: districtOf(s).name,
-      districtSlug: districtOf(s).slug,
-      basketCount: baskets.filter((b) => b.sellerId === s.id && b.isActive).length,
-    }));
+    .map((s) => {
+      const district = districtOf(s);
+      return {
+        ...s,
+        villageName: villageName(s.villageId),
+        districtName: district.name,
+        districtSlug: district.slug,
+        basketCount: activeBaskets.filter((b) => b.sellerId === s.id).length,
+      };
+    });
 }
 
-export function getPriceCategories() {
-  const all = getBasketViews();
-  return BASKET_PRICES.map((price) => {
-    const items = all.filter((b) => b.price === price);
-    const counts = items.map((b) => b.products.length);
-    return {
-      price,
-      basketCount: items.length,
-      sellerCount: new Set(items.map((b) => b.sellerId)).size,
-      minProducts: counts.length ? Math.min(...counts) : 0,
-      maxProducts: counts.length ? Math.max(...counts) : 0,
+/** Səbətlərin sabit qiymətləri (80, 150, 200, 300). */
+export function getPrices(): number[] {
+  return [...BASKET_PRICES];
+}
+
+/** Hər aktiv rayon üçün (slug → rəqəmlər): satıcı, səbət, kənd sayı və qiymət aralığı. */
+export function getDistrictStats(): Record<string, DistrictStats> {
+  const result: Record<string, DistrictStats> = {};
+  for (const d of districts.filter((d) => d.isActive)) {
+    const districtSellers = sellers.filter((s) => s.districtId === d.id);
+    const sellerIds = new Set(districtSellers.map((s) => s.id));
+    const prices = activeBaskets.filter((b) => sellerIds.has(b.sellerId)).map((b) => b.price);
+    result[d.slug] = {
+      sellerCount: districtSellers.length,
+      basketCount: prices.length,
+      villageCount: villages.filter((v) => v.districtId === d.id).length,
+      minPrice: prices.length ? Math.min(...prices) : null,
+      maxPrice: prices.length ? Math.max(...prices) : null,
     };
-  });
-}
-
-export function getStats() {
-  const active = districts.filter((d) => d.isActive);
-  return {
-    activeDistricts: active.map((d) => d.name),
-    sellerCount: sellers.length,
-    basketCount: baskets.filter((b) => b.isActive).length,
-    villageCount: villages.filter((v) => active.some((d) => d.id === v.districtId)).length,
-  };
-}
-
-/** "80 ₼" formatında qiymət */
-export function formatPrice(price: number) {
-  return `${price} ₼`;
+  }
+  return result;
 }

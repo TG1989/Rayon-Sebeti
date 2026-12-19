@@ -15,8 +15,9 @@
   --color-ink-soft: #4a5a4f;
   --color-line: #e3dcc8;
 
-  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-unbounded), var(--font-onest), sans-serif;
+  /* Bütün saytda bir şrift: Manrope (lokal, @fontsource-variable/manrope) */
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
 }
 
 html {

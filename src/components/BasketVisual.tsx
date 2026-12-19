@@ -8,16 +8,14 @@ import { ProductIcon } from "./ProductIcon";
  */
 export function BasketVisual({
   basket,
-  className = "",
   contain = false,
 }: {
   basket: Basket;
-  className?: string;
   /** true: şəkil kəsilmədən, qutunun içinə sığdırılır */
   contain?: boolean;
 }) {
   if (basket.imageUrl) {
-    return <img src={basket.imageUrl} alt={basket.name} className={`h-full w-full ${contain ? "object-contain bg-cream" : "object-cover"} ${className}`} />;
+    return <img src={basket.imageUrl} alt={basket.name} className={`h-full w-full ${contain ? "object-contain bg-cream" : "object-cover"}`} />;
   }
 
   const kinds = basket.products.map((p) => p.kind);
@@ -40,7 +38,7 @@ export function BasketVisual({
     <svg
       viewBox="0 0 320 240"
       preserveAspectRatio={contain ? "xMidYMid meet" : "xMidYMid slice"}
-      className={`block h-full w-full bg-cream ${className}`}
+      className="block h-full w-full bg-cream"
       aria-hidden="true"
     >
       {/* fon: yumşaq yaşıl dairə */}

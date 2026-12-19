@@ -1,13 +1,7 @@
 import { HowItWorks, SiteFooter, Trust } from "@/components/InfoSections";
 import { Marketplace } from "@/components/Marketplace";
 import { SiteHeader } from "@/components/SiteHeader";
-import {
-  getBasketViews,
-  getDistricts,
-  getFeaturedSellers,
-  getPriceCategories,
-  getStats,
-} from "@/lib/catalog";
+import { getBasketViews, getDistrictStats, getDistricts, getFeaturedSellers, getPrices } from "@/lib/catalog";
 
 // Ana səhifə: müştərinin ilk gördüyü səhifə.
 export default function HomePage() {
@@ -19,8 +13,8 @@ export default function HomePage() {
           baskets={getBasketViews()}
           districts={getDistricts()}
           sellers={getFeaturedSellers()}
-          priceCategories={getPriceCategories()}
-          stats={getStats()}
+          prices={getPrices()}
+          districtStats={getDistrictStats()}
         />
         <HowItWorks />
         <Trust />

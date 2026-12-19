@@ -1,9 +1,24 @@
-// Önizləmə üçün statik saytı (out/) istənilən ünvanda işləyən hala gətirir:
-// "/_next/..." kimi mütləq yolları "./_next/..." nisbi yollara çevirir.
-import { existsSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+// Önizləmə üçün statik sayt (out/) yığır və onu istənilən ünvanda işləyən hala gətirir:
+// "/_next/..." kimi mütləq yolları "./next/..." nisbi yollara çevirir.
+// Windows, macOS və Linux-da eyni işləyir: "npm run preview".
+import { spawnSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 
-const root = process.argv[2] ?? "out";
+// next.config.ts-dəki output: "export" saytı həmişə out/ qovluğuna yığır
+const root = "out";
+
+// 1) PREVIEW_EXPORT=1 ilə statik build (mühit dəyişəni shell-dən asılı olmadan ötürülür)
+rmSync(root, { recursive: true, force: true });
+const nextBin = createRequire(import.meta.url).resolve("next/dist/bin/next");
+const build = spawnSync(process.execPath, [nextBin, "build"], {
+  stdio: "inherit",
+  env: { ...process.env, PREVIEW_EXPORT: "1" },
+});
+if (build.status !== 0) process.exit(build.status ?? 1);
+
+// 2) Yolları nisbi etmək
 function walk(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);

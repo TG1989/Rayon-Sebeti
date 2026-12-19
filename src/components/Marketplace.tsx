@@ -1,28 +1,20 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import type { District, Seller } from "@/data/types";
-import type { BasketView } from "@/lib/catalog";
+import type { District } from "@/data/types";
+import type { BasketView, DistrictStats, FeaturedSeller } from "@/lib/catalog";
 import { BasketVisual } from "./BasketVisual";
 import { ProductIcon } from "./ProductIcon";
 import { SellerAvatar } from "./SellerAvatar";
 
-type FeaturedSeller = Seller & { villageName: string; districtName: string; districtSlug: string; basketCount: number };
-type PriceCategory = {
-  price: number;
-  basketCount: number;
-  sellerCount: number;
-  minProducts: number;
-  maxProducts: number;
-};
 type Sort = "popular" | "price-asc" | "price-desc";
 
 type Props = {
   baskets: BasketView[];
   districts: District[];
   sellers: FeaturedSeller[];
-  priceCategories: PriceCategory[];
-  stats: { activeDistricts: string[]; sellerCount: number; basketCount: number; villageCount: number };
+  prices: number[];
+  districtStats: Record<string, DistrictStats>;
 };
 
 /** Axtarışda "Nərmin" sözünü "nermin" yazanda da tapmaq üçün hərfləri sadələşdirir. */
@@ -44,11 +36,29 @@ function searchText(b: BasketView) {
   );
 }
 
-function plural(n: number, word: string) {
-  return `${n} ${word}`;
+/**
+ * Hero-dakı nümunə: seçilmiş rayonda ən çox satıcının səbət təklif etdiyi qiymət
+ * və həmin qiymətə hər satıcıdan bir səbət (ən çox 3). Rayonda eyni qiymətə iki satıcı
+ * yoxdursa, hər satıcının ən populyar səbəti göstərilir.
+ */
+function heroBaskets(districtBaskets: BasketView[], prices: number[]) {
+  const onePerSeller = (list: BasketView[]) => {
+    const seen = new Set<string>();
+    return [...list]
+      .sort((a, b) => b.orderCount - a.orderCount)
+      .filter((b) => !seen.has(b.sellerId) && seen.add(b.sellerId))
+      .slice(0, 3);
+  };
+  let best: BasketView[] = [];
+  for (const price of prices) {
+    const group = onePerSeller(districtBaskets.filter((b) => b.price === price));
+    if (group.length > best.length) best = group;
+  }
+  if (best.length >= 2) return { samePrice: true, items: best };
+  return { samePrice: false, items: onePerSeller(districtBaskets) };
 }
 
-export function Marketplace({ baskets, districts, sellers, priceCategories, stats }: Props) {
+export function Marketplace({ baskets, districts, sellers, prices, districtStats }: Props) {
   const [district, setDistrict] = useState("astara");
   const [queryInput, setQueryInput] = useState("");
   const [query, setQuery] = useState("");
@@ -60,29 +70,31 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const activeDistrict = districts.find((d) => d.slug === district);
+  const stats = districtStats[district];
+  const districtBaskets = useMemo(() => baskets.filter((b) => b.districtSlug === district), [baskets, district]);
+  const hero = useMemo(() => heroBaskets(districtBaskets, prices), [districtBaskets, prices]);
 
   // Qiymət kateqoriyaları seçilmiş rayona görə hesablanır
   const categories = useMemo(
     () =>
-      priceCategories.map((c) => {
-        const items = baskets.filter((b) => b.districtSlug === district && b.price === c.price);
+      prices.map((price) => {
+        const items = districtBaskets.filter((b) => b.price === price);
         const counts = items.map((b) => b.products.length);
         return {
-          price: c.price,
+          price,
           basketCount: items.length,
           sellerCount: new Set(items.map((b) => b.sellerId)).size,
           minProducts: counts.length ? Math.min(...counts) : 0,
           maxProducts: counts.length ? Math.max(...counts) : 0,
         };
       }),
-    [baskets, district, priceCategories],
+    [districtBaskets, prices],
   );
 
   const results = useMemo(() => {
     const q = fold(query.trim());
-    const list = baskets.filter(
+    const list = districtBaskets.filter(
       (b) =>
-        b.districtSlug === district &&
         (price === null || b.price === price) &&
         (sellerId === null || b.sellerId === sellerId) &&
         (q === "" || q.split(/\s+/).every((w) => searchText(b).includes(w))),
@@ -92,9 +104,8 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
       if (sort === "price-desc") return b.price - a.price || b.orderCount - a.orderCount;
       return b.orderCount - a.orderCount;
     });
-  }, [baskets, district, price, sellerId, query, sort]);
+  }, [districtBaskets, price, sellerId, query, sort]);
 
-  const comparison = baskets.filter((b) => b.price === 80 && b.districtSlug === "astara").slice(0, 3);
   const activeSeller = sellers.find((s) => s.id === sellerId);
   const districtSellers = sellers.filter((s) => s.districtSlug === district);
   const isFiltered = price !== null || sellerId !== null || query !== "";
@@ -115,6 +126,14 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
     setSellerId(null);
     setQuery("");
     setQueryInput("");
+    setShowAll(false);
+  }
+
+  // Rayon dəyişəndə əvvəlki rayonun filtrləri (qiymət, satıcı, axtarış) sıfırlanır:
+  // əks halda yeni rayonda boş və ya yanlış nəticə görünə bilər.
+  function selectDistrict(slug: string) {
+    setDistrict(slug);
+    resetFilters();
   }
 
   return (
@@ -125,7 +144,7 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
           <div>
             <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-forest ring-1 ring-line">
               <span className="h-2 w-2 rounded-full bg-leaf" aria-hidden="true" />
-              {stats.activeDistricts.join(" və ")} rayonlarından {stats.sellerCount} ailə təsərrüfatı
+              {activeDistrict?.name} rayonundan {stats?.sellerCount ?? 0} ailə təsərrüfatı
             </p>
             <h1 className="font-display text-[2.35rem] font-semibold leading-[1.08] tracking-[-0.02em] text-forest sm:text-5xl lg:text-[3.6rem]">
               Rayonların təbii nemətləri bir səbətdə!
@@ -152,11 +171,7 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
                 <span className="sr-only">Rayon</span>
                 <select
                   value={district}
-                  onChange={(e) => {
-                    setDistrict(e.target.value);
-                    setSellerId(null);
-                    setShowAll(false);
-                  }}
+                  onChange={(e) => selectDistrict(e.target.value)}
                   className="cursor-pointer bg-transparent py-1 pr-1 font-semibold text-forest outline-none"
                 >
                   {districts.map((d) => (
@@ -188,15 +203,21 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
             <dl className="mt-9 flex flex-wrap gap-x-10 gap-y-4 text-sm text-ink-soft">
               <div>
                 <dt>Səbətlər</dt>
-                <dd className="font-display text-2xl font-semibold text-forest">{stats.basketCount}</dd>
+                <dd className="font-display text-2xl font-semibold text-forest">{stats?.basketCount ?? 0}</dd>
               </div>
               <div>
                 <dt>Kəndlər</dt>
-                <dd className="font-display text-2xl font-semibold text-forest">{stats.villageCount}</dd>
+                <dd className="font-display text-2xl font-semibold text-forest">{stats?.villageCount ?? 0}</dd>
               </div>
               <div>
                 <dt>Qiymətlər</dt>
-                <dd className="font-display text-2xl font-semibold text-forest">80–300 ₼</dd>
+                <dd className="font-display text-2xl font-semibold text-forest">
+                  {stats?.minPrice == null
+                    ? "—"
+                    : stats.minPrice === stats.maxPrice
+                      ? `${stats.minPrice} ₼`
+                      : `${stats.minPrice}–${stats.maxPrice} ₼`}
+                </dd>
               </div>
             </dl>
           </div>
@@ -204,10 +225,12 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
           {/* Eyni qiymət, fərqli satıcı: əsas ideyanın canlı nümunəsi */}
           <div className="relative">
             <p className="mb-4 text-sm font-medium text-ink-soft lg:text-right">
-              Eyni qiymət, {comparison.length} fərqli satıcı
+              {hero.samePrice
+                ? `Eyni qiymət, ${hero.items.length} fərqli satıcı`
+                : `${activeDistrict?.name}: ən populyar səbətlər`}
             </p>
             <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:gap-3">
-              {comparison.map((b, i) => (
+              {hero.items.map((b, i) => (
                 <button
                   key={b.id}
                   type="button"
@@ -249,9 +272,7 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
                   <button
                     type="button"
                     onClick={() => {
-                      setDistrict(d.slug);
-                      setSellerId(null);
-                      setShowAll(false);
+                      selectDistrict(d.slug);
                       goToBaskets();
                     }}
                     aria-pressed={district === d.slug}
@@ -323,7 +344,7 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
                   </span>
                   <span className="mt-6 flex items-end justify-between gap-3 border-t border-line pt-4 transition-colors group-hover:border-white/20">
                     <span className="text-sm font-medium text-ink transition-colors group-hover:text-cream">
-                      {c.basketCount === 0 ? "Tezliklə" : `${plural(c.basketCount, "səbət")}, ${plural(c.sellerCount, "satıcı")}`}
+                      {c.basketCount === 0 ? "Tezliklə" : `${c.basketCount} səbət, ${c.sellerCount} satıcı`}
                     </span>
                     {c.basketCount > 0 && (
                       <span className="text-sm font-semibold text-leaf transition-colors group-hover:text-mandarin">
@@ -421,7 +442,7 @@ export function Marketplace({ baskets, districts, sellers, priceCategories, stat
 
           {/* filtrlər */}
           <div className="mt-8 flex flex-wrap items-center gap-2" role="group" aria-label="Qiymətə görə süz">
-            {[null, ...priceCategories.map((c) => c.price)].map((p) => (
+            {[null, ...prices].map((p) => (
               <button
                 key={p ?? "all"}
                 type="button"

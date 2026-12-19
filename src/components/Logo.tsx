@@ -1,4 +1,4 @@
-export function LogoMark({ size = 40 }: { size?: number }) {
+function LogoMark({ size = 40 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
       <circle cx="20" cy="15" r="8" fill="#E8892B" />

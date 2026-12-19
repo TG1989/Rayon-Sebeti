@@ -102,7 +102,25 @@ export function Trust() {
   );
 }
 
-const policies = ["İstifadə şərtləri", "Çatdırılma qaydaları", "Geri qaytarma qaydaları", "Məxfilik siyasəti", "Satıcılar üçün qaydalar"];
+// ƏLAQƏ MƏLUMATLARI
+// Real telefon nömrəsi hələ yoxdur: nömrə yazılana qədər footer-də zəng linki göstərilmir.
+// E-poçt ünvanının işlək olduğu təsdiqlənməlidir.
+const contact = {
+  /** Məs. { href: "tel:+994...", label: "+994 ..." }. null: hələ yoxdur. */
+  phone: null as { href: string; label: string } | null,
+  email: "info@rayonsebeti.az",
+  city: "Astara, Azərbaycan",
+  hours: "Hər gün 09:00–20:00",
+};
+
+// QAYDALAR: səhifələr hazır olanda href yazın (məs. "/qaydalar/mexfilik"). null: hələ link yoxdur.
+const policies: { label: string; href: string | null }[] = [
+  { label: "İstifadə şərtləri", href: null },
+  { label: "Çatdırılma qaydaları", href: null },
+  { label: "Geri qaytarma qaydaları", href: null },
+  { label: "Məxfilik siyasəti", href: null },
+  { label: "Satıcılar üçün qaydalar", href: null },
+];
 
 export function SiteFooter() {
   return (
@@ -119,13 +137,21 @@ export function SiteFooter() {
           <h2 className="font-semibold">Əlaqə</h2>
           <ul className="mt-4 space-y-2.5 text-cream/75">
             <li>
-              <a href="tel:+994500000000" className="hover:text-cream">+994 50 000 00 00</a>
+              {contact.phone ? (
+                <a href={contact.phone.href} className="hover:text-cream">
+                  {contact.phone.label}
+                </a>
+              ) : (
+                <span className="text-cream/50">Telefon nömrəsi tezliklə</span>
+              )}
             </li>
             <li>
-              <a href="mailto:info@rayonsebeti.az" className="hover:text-cream">info@rayonsebeti.az</a>
+              <a href={`mailto:${contact.email}`} className="hover:text-cream">
+                {contact.email}
+              </a>
             </li>
-            <li>Astara, Azərbaycan</li>
-            <li>Hər gün 09:00–20:00</li>
+            <li>{contact.city}</li>
+            <li>{contact.hours}</li>
           </ul>
         </div>
 
@@ -135,7 +161,7 @@ export function SiteFooter() {
             Kənddə təsərrüfatınız var? Səbətinizi satışa çıxarmaq üçün bizə yazın.
           </p>
           <a
-            href="mailto:info@rayonsebeti.az?subject=Sat%C4%B1c%C4%B1%20olmaq%20ist%C9%99yir%C9%99m"
+            href={`mailto:${contact.email}?subject=Sat%C4%B1c%C4%B1%20olmaq%20ist%C9%99yir%C9%99m`}
             className="mt-4 inline-block rounded-full bg-mandarin px-5 py-2.5 text-sm font-semibold text-white hover:bg-mandarin-deep"
           >
             Satıcı olmaq istəyirəm
@@ -146,10 +172,20 @@ export function SiteFooter() {
           <h2 className="font-semibold">Qaydalar</h2>
           <ul className="mt-4 space-y-2.5 text-cream/75">
             {policies.map((p) => (
-              <li key={p}>{p}</li>
+              <li key={p.label}>
+                {p.href ? (
+                  <a href={p.href} className="hover:text-cream">
+                    {p.label}
+                  </a>
+                ) : (
+                  p.label
+                )}
+              </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm text-cream/50">Qaydaların tam mətni növbəti mərhələdə əlavə olunacaq.</p>
+          {policies.some((p) => !p.href) && (
+            <p className="mt-3 text-sm text-cream/50">Qaydaların tam mətni növbəti mərhələdə əlavə olunacaq.</p>
+          )}
         </div>
       </div>
       <div className="border-t border-cream/10">
