@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Seller } from "@/data/types";
 
-const tones = ["#1E4A34", "#B8641A", "#3F7A4E", "#8E2F3B", "#2F5D6B"];
+const tones = ["#183D32", "#9A4F28", "#245343", "#7E3540", "#2F5D6B"];
 
 /** Satıcının fotosu varsa foto, yoxdursa adının ilk hərfi göstərilir. */
 export function SellerAvatar({ seller, size = 44 }: { seller: Seller; size?: number }) {
@@ -21,7 +21,7 @@ export function SellerAvatar({ seller, size = 44 }: { seller: Seller; size?: num
   return (
     <span
       aria-hidden="true"
-      className="inline-flex shrink-0 items-center justify-center rounded-full font-display font-semibold text-cream ring-2 ring-white"
+      className="inline-flex shrink-0 items-center justify-center rounded-full font-bold text-cream ring-2 ring-warm"
       style={{ width: size, height: size, background: tones[idx], fontSize: size * 0.4 }}
     >
       {seller.name.charAt(0)}

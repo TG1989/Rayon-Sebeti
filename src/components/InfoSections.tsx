@@ -2,36 +2,37 @@ import { Logo } from "./Logo";
 
 const steps = [
   {
-    title: "Rayonu və qiyməti seçin",
-    text: "80, 150, 200 və ya 300 manatlıq səbətlərdən birini seçin. Həmin qiymətə olan bütün səbətlər yan-yana çıxır.",
+    title: "Rayonunu seç",
+    text: "Məhsullarını almaq istədiyin rayonu seç. Həmin rayonun satıcıları və səbətləri bir yerdə görünəcək.",
   },
   {
-    title: "Satıcını seçin",
-    text: "Səbətlərin tərkibini müqayisə edin: kimdə bal çoxdur, kimdə sitrus. Hər səbətin üzərində satıcının adı və kəndi yazılıb.",
+    title: "Satıcının səbətini seç",
+    text: "Eyni qiymətli səbətlərin tərkibini müqayisə et. Hər səbəti konkret bir kənd ailəsi öz təsərrüfatından yığır.",
   },
   {
-    title: "Satıcı səbəti yığır",
-    text: "Sifarişi alan satıcı məhsulu öz təsərrüfatından yığıb qablaşdırır. Fərqli satıcılardan aldığınız səbətlər ayrı-ayrı hazırlanır.",
-  },
-  {
-    title: "Kuryer qapınıza gətirir",
-    text: "Çatdırılmanı Rayon Səbəti təşkil edir. Üç satıcıdan sifariş versəniz, üç ayrı bağlama gələ bilər.",
+    title: "Sifarişini qəbul et",
+    text: "Satıcı səbəti hazırlayır, kuryer qapına gətirir. Çatdırılma haqqı ödənişdən əvvəl ayrıca göstərilir.",
   },
 ];
 
 export function HowItWorks() {
   return (
     <section id="nece-isleyir" aria-labelledby="nece-basliq" className="bg-forest text-cream">
-      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-28">
-        <h2 id="nece-basliq" className="max-w-2xl font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-          Sifariş necə işləyir
+      <div className="mx-auto max-w-[84rem] px-5 py-20 sm:px-8 lg:py-24">
+        <h2 id="nece-basliq" className="max-w-xl text-3xl font-extrabold leading-tight tracking-[-0.025em] sm:text-4xl">
+          Rayon məhsulları sifariş etmək çox asandır
         </h2>
-        <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+        <ol className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-cream/15 md:grid-cols-3">
           {steps.map((s, i) => (
-            <li key={s.title} className="relative border-t border-cream/25 pt-6">
-              <span className="font-display text-5xl font-semibold leading-none text-mandarin">{i + 1}</span>
-              <h3 className="mt-5 text-lg font-semibold">{s.title}</h3>
-              <p className="mt-2 leading-relaxed text-cream/75">{s.text}</p>
+            <li key={s.title} className="bg-forest p-7 lg:p-9">
+              <span
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-terracotta text-lg font-extrabold text-ink"
+                aria-hidden="true"
+              >
+                {i + 1}
+              </span>
+              <h3 className="mt-6 text-xl font-bold">{s.title}</h3>
+              <p className="mt-2 max-w-sm leading-relaxed text-cream/80">{s.text}</p>
             </li>
           ))}
         </ol>
@@ -76,10 +77,10 @@ export function Trust() {
     <section aria-labelledby="etibar-basliq" className="bg-cream">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[0.9fr_1.6fr] lg:py-28">
         <div>
-          <h2 id="etibar-basliq" className="font-display text-3xl font-semibold tracking-tight text-forest sm:text-4xl">
+          <h2 id="etibar-basliq" className="text-3xl font-extrabold tracking-tight text-forest sm:text-4xl">
             Niyə Rayon Səbətinə etibar etmək olar
           </h2>
-          <p className="mt-4 text-lg leading-relaxed text-ink-soft">
+          <p className="mt-4 text-lg leading-relaxed text-ink/80">
             Biz anbar deyilik. Səbəti satıcı özü yığır, biz isə satıcını yoxlayır, ödənişi qoruyur və çatdırılmanı
             təşkil edirik.
           </p>
@@ -87,13 +88,13 @@ export function Trust() {
         <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2">
           {promises.map((p) => (
             <li key={p.title}>
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-leaf ring-1 ring-line">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-warm text-market ring-1 ring-line">
                 <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
                   {p.icon}
                 </svg>
               </span>
               <h3 className="mt-4 text-lg font-semibold text-ink">{p.title}</h3>
-              <p className="mt-2 leading-relaxed text-ink-soft">{p.text}</p>
+              <p className="mt-2 leading-relaxed text-ink/80">{p.text}</p>
             </li>
           ))}
         </ul>
@@ -103,9 +104,10 @@ export function Trust() {
 }
 
 // ƏLAQƏ MƏLUMATLARI
-// Real telefon nömrəsi hələ yoxdur: nömrə yazılana qədər footer-də zəng linki göstərilmir.
-// E-poçt ünvanının işlək olduğu təsdiqlənməlidir.
+// Footer-də yalnız təsdiqlənmiş məlumat göstərilir. Aşağıdakı dəyərlər hələ təsdiqlənməyib,
+// ona görə göstərilmir. Təsdiqlənəndə verified: true yazın.
 const contact = {
+  verified: false,
   /** Məs. { href: "tel:+994...", label: "+994 ..." }. null: hələ yoxdur. */
   phone: null as { href: string; label: string } | null,
   email: "info@rayonsebeti.az",
@@ -122,59 +124,64 @@ const policies: { label: string; href: string | null }[] = [
   { label: "Satıcılar üçün qaydalar", href: null },
 ];
 
+const footerLinks = [
+  { href: "#rayonlar", label: "Rayonlar" },
+  { href: "#sebetler", label: "Səbətlər" },
+  { href: "#mehsullar", label: "Məhsullar" },
+  { href: "#nece-isleyir", label: "Necə işləyir" },
+];
+
 export function SiteFooter() {
   return (
-    <footer id="elaqe" className="mt-auto bg-forest-deep text-cream">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer id="elaqe" className="mt-auto border-t border-line bg-warm">
+      <div className="mx-auto grid max-w-[84rem] gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
-          <Logo light />
-          <p className="mt-5 max-w-sm leading-relaxed text-cream/70">
+          <Logo />
+          <p className="mt-4 max-w-sm leading-relaxed text-muted">
             Azərbaycan rayonlarından kənd məhsulları. Astara və Balakəndən başlayırıq, sonra digər rayonlar da qoşulacaq.
           </p>
-        </div>
-
-        <div>
-          <h2 className="font-semibold">Əlaqə</h2>
-          <ul className="mt-4 space-y-2.5 text-cream/75">
-            <li>
-              {contact.phone ? (
-                <a href={contact.phone.href} className="hover:text-cream">
-                  {contact.phone.label}
-                </a>
-              ) : (
-                <span className="text-cream/50">Telefon nömrəsi tezliklə</span>
+          {contact.verified && (
+            <ul className="mt-5 space-y-1.5 text-sm text-muted">
+              {contact.phone && (
+                <li>
+                  <a href={contact.phone.href} className="hover:text-forest">
+                    {contact.phone.label}
+                  </a>
+                </li>
               )}
-            </li>
-            <li>
-              <a href={`mailto:${contact.email}`} className="hover:text-cream">
-                {contact.email}
-              </a>
-            </li>
-            <li>{contact.city}</li>
-            <li>{contact.hours}</li>
+              <li>
+                <a href={`mailto:${contact.email}`} className="hover:text-forest">
+                  {contact.email}
+                </a>
+              </li>
+              <li>{contact.city}</li>
+              <li>{contact.hours}</li>
+            </ul>
+          )}
+        </div>
+
+        <nav aria-labelledby="footer-sayt">
+          <h2 id="footer-sayt" className="font-bold text-ink">
+            Sayt
+          </h2>
+          <ul className="mt-4 space-y-2.5 text-muted">
+            {footerLinks.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} className="hover:text-forest">
+                  {l.label}
+                </a>
+              </li>
+            ))}
           </ul>
-        </div>
+        </nav>
 
         <div>
-          <h2 className="font-semibold">Satıcılar üçün</h2>
-          <p className="mt-4 leading-relaxed text-cream/75">
-            Kənddə təsərrüfatınız var? Səbətinizi satışa çıxarmaq üçün bizə yazın.
-          </p>
-          <a
-            href={`mailto:${contact.email}?subject=Sat%C4%B1c%C4%B1%20olmaq%20ist%C9%99yir%C9%99m`}
-            className="mt-4 inline-block rounded-full bg-mandarin px-5 py-2.5 text-sm font-semibold text-white hover:bg-mandarin-deep"
-          >
-            Satıcı olmaq istəyirəm
-          </a>
-        </div>
-
-        <div>
-          <h2 className="font-semibold">Qaydalar</h2>
-          <ul className="mt-4 space-y-2.5 text-cream/75">
+          <h2 className="font-bold text-ink">Qaydalar</h2>
+          <ul className="mt-4 space-y-2.5 text-muted">
             {policies.map((p) => (
               <li key={p.label}>
                 {p.href ? (
-                  <a href={p.href} className="hover:text-cream">
+                  <a href={p.href} className="hover:text-forest">
                     {p.label}
                   </a>
                 ) : (
@@ -184,12 +191,12 @@ export function SiteFooter() {
             ))}
           </ul>
           {policies.some((p) => !p.href) && (
-            <p className="mt-3 text-sm text-cream/50">Qaydaların tam mətni növbəti mərhələdə əlavə olunacaq.</p>
+            <p className="mt-3 text-sm text-muted">Qaydaların tam mətni növbəti mərhələdə əlavə olunacaq.</p>
           )}
         </div>
       </div>
-      <div className="border-t border-cream/10">
-        <p className="mx-auto max-w-7xl px-5 py-6 text-sm text-cream/50 sm:px-8">
+      <div className="border-t border-line">
+        <p className="mx-auto max-w-[84rem] px-5 py-5 text-sm text-muted sm:px-8">
           © 2026 Rayon Səbəti. Bütün qiymətlər AZN ilə göstərilir.
         </p>
       </div>

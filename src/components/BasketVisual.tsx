@@ -42,7 +42,7 @@ export function BasketVisual({
       aria-hidden="true"
     >
       {/* fon: yumşaq yaşıl dairə */}
-      <circle cx="160" cy="118" r="104" fill="#E6EBD3" />
+      <circle cx="160" cy="118" r="104" fill="#DCE8D8" />
       {/* səbətin arxa kənarı */}
       <ellipse cx="160" cy="146" rx="112" ry="16" fill="#9C6E3D" />
       {row(back, 76, 44, 7)}

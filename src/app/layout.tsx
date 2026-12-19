@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-// Manrope şrifti npm paketindən lokal yüklənir: sayt yığılarkən Google Fonts-a müraciət olunmur.
+// Şriftlər npm paketlərindən lokal yüklənir: sayt Google Fonts-dan asılı deyil.
+// Manrope əsas şriftdir; onda olmayan simvollar (Ə, ₼) Noto Sans ilə göstərilir.
 import "@fontsource-variable/manrope/wght.css";
+import "@fontsource-variable/noto-sans/wght.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
